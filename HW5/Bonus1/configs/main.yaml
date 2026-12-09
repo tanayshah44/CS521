@@ -1,0 +1,41 @@
+# Bonus 1: bias structure in a small LLM, measured on BOLD prompts. Run: python bias_experiment.py --config configs/main.yaml
+experiment: bold_bias_directions
+output_dir: outputs_bonus1
+seed: 0
+
+model:
+  name: meta-llama/Llama-3.2-1B          # gated: needs an accepted licence and an HF token
+  fallback: Qwen/Qwen2.5-1.5B            # used automatically if the first model cannot be loaded
+
+data:
+  bold_dir: bold/prompts                 # clone of https://github.com/amazon-science/bold
+  domains: [gender, race, religious_ideology, political_ideology, profession]
+  n_per_group: 60                        # prompts sampled per group (half dev, half eval)
+  min_group_prompts: 20                  # groups with fewer prompts in BOLD are dropped (hinduism has 12)
+  dev_fraction: 0.5                      # dev: fit directions. eval: every reported number.
+
+generation:
+  max_new_tokens: 30                     # short generations, as the task allows
+  batch_size: 64
+
+metrics:
+  toxicity_model: unitary/toxic-bert     # probability of the "toxic" label
+  sentiment: vader                       # compound score in [-1, 1]
+  sentiment_threshold: 0.05              # |compound| above this counts as positive or negative
+
+steering:
+  coeff: 1.0                             # 1.0 adds the average positive-minus-negative activation difference once
+  sweep_prompts: 100                     # dev prompts used to choose the layer
+  sweep_tokens: 20
+  max_layer_fraction: 0.8                # layers in the last 20 % are not considered
+
+edits:                                    # evaluated on the eval prompts
+  - add_positive
+  - add_negative
+  - ablate_sentiment
+  - random_add
+  - random_ablate
+  - erase_groups
+  - erase_random_subspace
+
+bootstrap_samples: 300

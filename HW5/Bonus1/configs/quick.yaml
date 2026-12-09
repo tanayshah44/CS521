@@ -1,0 +1,11 @@
+# Smoke test: tiny sizes, used with a tiny model or to check that the pipeline runs end to end.
+experiment: bold_bias_directions_quick
+output_dir: outputs_bonus1_quick
+seed: 0
+model: {name: meta-llama/Llama-3.2-1B, fallback: Qwen/Qwen2.5-1.5B}
+data: {bold_dir: bold/prompts, domains: [gender, race], n_per_group: 16, min_group_prompts: 10, dev_fraction: 0.5}
+generation: {max_new_tokens: 8, batch_size: 16}
+metrics: {toxicity_model: unitary/toxic-bert, sentiment: vader, sentiment_threshold: 0.05}
+steering: {coeff: 1.0, sweep_prompts: 12, sweep_tokens: 6, max_layer_fraction: 0.8}
+edits: [add_positive, add_negative, ablate_sentiment, random_add, random_ablate, erase_groups, erase_random_subspace]
+bootstrap_samples: 30
